@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜猫子</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#dfe4ff;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;
+  background:linear-gradient(#070b1d,#141a3c 55%,#2b2552) fixed;display:flex;justify-content:center}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.7;background:
+  radial-gradient(1px 1px at 12% 18%,#fff 50%,#0000 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,#0000 51%),
+  radial-gradient(1.5px 1.5px at 47% 22%,#cfd8ff 50%,#0000 51%),radial-gradient(1px 1px at 66% 12%,#fff 50%,#0000 51%),
+  radial-gradient(1px 1px at 78% 30%,#fff 50%,#0000 51%),radial-gradient(1.5px 1.5px at 8% 41%,#cfd8ff 50%,#0000 51%),
+  radial-gradient(1px 1px at 92% 44%,#fff 50%,#0000 51%),radial-gradient(1px 1px at 55% 5%,#fff 50%,#0000 51%)}
+body::after{content:"";position:fixed;top:36px;right:8%;width:54px;height:54px;border-radius:50%;pointer-events:none;
+  background:#f6edc8;box-shadow:0 0 40px 8px #f6edc855}
+@media(max-width:900px){body::after{display:none}}
+#app{position:relative;z-index:1;width:min(600px,100%);padding:22px 16px 48px;text-align:center}
+h1{margin:18px 0 0;font-size:34px;letter-spacing:.3em;text-indent:.3em;font-weight:600}
+.sub{margin:4px 0 14px;color:#8f9bd0;font-size:13px;min-height:21px}
+section{margin:10px 0;padding:12px 14px;border:1px solid #ffffff14;border-radius:12px;background:#ffffff08;text-align:left}
+section h2{margin:0 0 8px;font-size:16px;font-weight:600}
+section small{margin-left:10px;font-weight:400;font-size:12px;color:#8f9bd0}
+.lv{display:flex;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #4a5590;border-radius:9px;background:#2a3260;padding:7px 16px}
+button:hover{background:#343e78}
+button:disabled{opacity:.3;cursor:default}
+button.ghost{background:none;border-color:#ffffff22;color:#aab4e6}
+button.sel{background:#ffd27a;border-color:#ffd27a;color:#2a1d05}
+.lv button{flex:1;padding:8px 0}
+.lv .ok{background:#3b4a9a;border-color:#6f80e0}
+.lv .perfect{background:#ffd27a;border-color:#ffd27a;color:#2a1d05}
+.wide{width:100%;margin:8px 0 10px;padding:11px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#left{padding:3px 10px;border-radius:9px}
+#left i{font-style:normal;color:#ffd27a;font-weight:700}
+.bld{--c:min(56px,calc((100vw - 110px)/var(--w)),calc((100vh - 290px)/var(--h)));--g:calc(var(--c)*.17);
+  display:inline-block;padding:calc(var(--g)*1.6) calc(var(--g)*1.6) 0;border-top:9px solid #3a4170;border-bottom:3px solid #080b1a;
+  border-radius:5px 5px 0 0;background:linear-gradient(#262c4e,#1a1e38);box-shadow:0 20px 50px #0008}
+.floor{display:flex;gap:var(--g);margin-bottom:var(--g);align-items:center}
+.tag{display:none;width:calc(var(--c)*.62);height:calc(var(--c)*.62);border-radius:5px;background:#12152a;color:#ffd27a;
+  font-weight:700;font-size:calc(var(--c)*.34);place-items:center}
+.rows .tag{display:grid}
+.win{width:var(--c);height:var(--c);border-radius:4px;display:grid;place-items:center;user-select:none;cursor:pointer;
+  -webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
+  font-weight:700;font-size:calc(var(--c)*.46);color:#a9bcff;border:1px solid #4a5791;
+  background:linear-gradient(135deg,#3a4576,#2a3360 55%,#313b6b);transition:filter .12s}
+.win:hover{filter:brightness(1.25)}
+.win.off,.win.cur,.win.on{cursor:default;filter:none}
+.win.off{background:#11142a;border-color:#1d2242}
+.win.cur{border-color:#3d3357;background:repeating-linear-gradient(90deg,#3a2f52 0 5px,#463a61 5px 10px)}
+.win.on{border-color:#ffe2a3;box-shadow:0 0 calc(var(--c)*.35) #ffc95c77;
+  background:#ffd27a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%233b2a12' d='M6 24V13L5 6l4 3h6l4-3-1 7v11z'/%3E%3C/svg%3E") bottom center/62% no-repeat}
+.win.hl{outline:2px dashed #7fe0ff;outline-offset:2px}
+.why{box-shadow:0 0 0 2px #7fe0ff,0 0 14px #7fe0ffaa!important;color:#fff!important}
+.win.bad{animation:shake .3s;border-color:#ff7a8a}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.door{width:calc(var(--c)*.7);height:calc(var(--c)*.8);margin:var(--g) auto 0;background:#0e1124;border-radius:4px 4px 0 0}
+footer{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:#060918bb;backdrop-filter:blur(3px)}
+.card{padding:26px 34px;border-radius:14px;background:#1c2244;border:1px solid #ffffff22;display:grid;gap:10px;min-width:240px}
+.card h2{margin:0;font-size:26px;color:#ffd27a}
+.card p{margin:0 0 6px;color:#aab4e6}
+.card a{color:#ffd27a;font-size:13px}
+.card pre{margin:0;font-family:inherit;font-size:13px;line-height:1.5;color:#aab4e6;text-align:left;user-select:text;white-space:pre-wrap}
+/* ---------- 开场页 ---------- */
+#intro{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;
+  background:linear-gradient(#05081a,#0d1230 55%,#1d1a3d);transition:opacity .5s,transform .5s}
+#intro.gone{opacity:0;transform:scale(1.06);pointer-events:none}
+#intro .box{width:min(560px,100%);text-align:center}
+#intro .date{color:#7f8ac4;font-size:12px;letter-spacing:.22em;margin-bottom:16px}
+#intro h1{margin:0;font-size:46px;letter-spacing:.42em;text-indent:.42em;font-weight:600;
+  text-shadow:0 0 32px #ffd27a55}
+#intro .lead{margin:16px 0 6px;color:#b9c4ee;font-size:15px;line-height:2}
+#intro .lead b{color:#ffd27a;font-weight:600}
+#intro .demo{margin:26px 0 8px;display:flex;align-items:center;justify-content:center;gap:14px;
+  font-size:13px;color:#8f9bd0}
+#intro .wm{width:46px;height:46px;border-radius:5px;display:grid;place-items:center;font-weight:700;
+  font-size:20px;border:1px solid #4a5791;background:linear-gradient(135deg,#3a4576,#2a3360)}
+#intro .wm.ask{color:#ffd27a;border-color:#ffd27a55}
+#intro .wm.off{background:#11142a;border-color:#1d2242;color:#3a4060}
+#intro .wm.lit{border-color:#ffe2a3;box-shadow:0 0 18px #ffc95c66;color:#3b2a12;
+  background:#ffd27a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%233b2a12' d='M6 24V13L5 6l4 3h6l4-3-1 7v11z'/%3E%3C/svg%3E") bottom center/62% no-repeat}
+#intro .wm.pure{background:#ffd27a}
+#intro .eq{color:#ffd27a;font-size:16px}
+#intro .cap{margin:10px 0 30px;color:#7f8ac4;font-size:12.5px}
+#intro .go{font-size:17px;padding:14px 62px;border-radius:11px;letter-spacing:.18em;
+  background:#ffd27a;border-color:#ffd27a;color:#2a1d05;font-weight:700;
+  box-shadow:0 10px 30px #ffd27a33;transition:transform .15s,box-shadow .15s}
+#intro .go:hover{background:#ffe0a0;transform:translateY(-2px);box-shadow:0 14px 36px #ffd27a55}
+#intro .foot{margin-top:26px;color:#5d689c;font-size:11.5px;line-height:1.9}
+#intro .again{margin-top:14px;background:none;border:none;color:#6f7ab0;font-size:12px;
+  text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){#intro h1{font-size:34px}#intro .go{padding:13px 46px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const SUPPORT_URL = '';   // 填上爱发电 / itch 页面链接，通关卡片上就会出现「请作者吃碗面」
+
+/*LOGIC*/
+// d=夜猫子密度 tier=出题时允许用到的最深推理 min=至少要用到的推理 cur=窗帘概率 rows=是否有楼层牌
+const CH = [
+  {name:'一号楼', rule:'数字 = 周围八扇窗里还醒着几只。',               w:5,h:5,d:.22,tier:1,min:1,cur:0,  rows:0},
+  {name:'二号楼', rule:'一个数字定不了，就把相邻两个数字放一起看。',     w:6,h:6,d:.25,tier:2,min:2,cur:0,  rows:0},
+  {name:'三号楼', rule:'拉了窗帘的窗：人睡了，但不给数字。',             w:6,h:6,d:.25,tier:2,min:2,cur:.25,rows:0},
+  {name:'四号楼', rule:'左边的楼层牌 = 这一层还醒着几只。',             w:6,h:7,d:.28,tier:2,min:2,cur:.2, rows:1},
+  {name:'五号楼', rule:'没有新规则。楼更高，偶尔要数「还剩几只」。',     w:7,h:8,d:.30,tier:3,min:2,cur:.2, rows:1},
+];
+const PER = 6;
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function nb(L,i){const x=i%L.w,y=i/L.w|0,o=[];
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if((dx||dy)&&X>=0&&Y>=0&&X<L.w&&Y<L.h)o.push(Y*L.w+X)}
+  return o}
+
+// st[i]: 0 未知 / 1 睡了 / 2 醒着。每条线索化成 {U:还未知的格, r:其中醒着几只}
+function cons(L,st){
+  const cs=[],n=L.w*L.h;
+  const add=(cells,total,src)=>{const U=cells.filter(j=>!st[j]);if(U.length)cs.push({U,S:new Set(U),r:total-cells.filter(j=>st[j]==2).length,src})};
+  for(let i=0;i<n;i++)if(st[i]==1&&!L.cur[i])add(nb(L,i),L.num[i],{cell:i});
+  if(L.rows)for(let y=0;y<L.h;y++)add(Array.from({length:L.w},(_,x)=>y*L.w+x),L.row[y],{row:y});
+  add([...Array(n).keys()],L.total,{all:1});
+  return cs}
+
+// 找一步必然成立的推理，找不到返回 null
+// tier1: 单条线索（r=0 全睡 / r=|U| 全醒）
+// tier2: a⊆b 时两条相减，差集里醒着 b.r-a.r 只（不动用总数）
+// tier3: 总数也参与相减；以及一般情形 b.r-a.r=|b\a| ⇒ b\a 全醒
+function step(L,st,tier){
+  const cs=cons(L,st);
+  for(const c of cs){
+    if(c.r==0)return{cells:c.U,val:1,why:[c.src],tier:1};
+    if(c.r==c.U.length)return{cells:c.U,val:2,why:[c.src],tier:1}}
+  for(let t=2;t<=tier;t++)for(const a of cs)for(const b of cs){
+    if(a===b||(t<3&&(a.src.all||b.src.all)))continue;
+    const ao=a.U.filter(j=>!b.S.has(j)),bo=b.U.filter(j=>!a.S.has(j)),d=b.r-a.r,why=[a.src,b.src];
+    if(!bo.length)continue;
+    if(!ao.length){
+      if(d==0)return{cells:bo,val:1,why,tier:t};
+      if(d==bo.length)return{cells:bo,val:2,why,tier:t}}
+    else if(t==3&&d==bo.length)return{cells:bo,val:2,why,tier:3}}
+  return null}
+
+function solve(L,hints,tier){
+  const st=new Uint8Array(L.w*L.h);hints.forEach(i=>st[i]=1);let max=1;
+  for(;;){
+    if(!st.includes(0))return{ok:true,max};
+    let s=null;for(let t=1;t<=tier&&!s;t++)s=step(L,st,t);
+    if(!s)return{ok:false,st};
+    max=Math.max(max,s.tier);s.cells.forEach(j=>st[j]=s.val)}}
+
+// 出题：随机布局 → 卡住就多亮一扇起始窗，直到求解器能纯推理做完 → 再把多余的起始窗删掉
+function gen(c,seed){
+  let L;
+  for(let att=0;att<40;att++){
+    const r=rng(seed*7919+att*104729+1),n=c.w*c.h,total=Math.round(n*c.d),mine=new Uint8Array(n);
+    shuffle([...Array(n).keys()],r).slice(0,total).forEach(i=>mine[i]=1);
+    L={w:c.w,h:c.h,rows:c.rows,mine,total,num:[],cur:[],row:[]};
+    for(let i=0;i<n;i++){L.num[i]=nb(L,i).filter(j=>mine[j]).length;L.cur[i]=!mine[i]&&r()<c.cur?1:0}
+    for(let y=0;y<c.h;y++){let s=0;for(let x=0;x<c.w;x++)s+=mine[y*c.w+x];L.row[y]=s}
+    const safe=shuffle([...Array(n).keys()].filter(i=>!mine[i]),r);let hints=[];
+    for(;;){const s=solve(L,hints,c.tier);if(s.ok)break;hints.push(safe.find(i=>!s.st[i]))}
+    for(const h of shuffle(hints.slice(),r)){const t=hints.filter(i=>i!=h);if(t.length&&solve(L,t,c.tier).ok)hints=t}
+    L.hints=hints;L.att=att;L.max=solve(L,hints,c.tier).max;
+    if(L.max>=c.min)break}
+  return L}
+/*END*/
+
+const $=s=>document.querySelector(s),app=$('#app'),KEY='yemaozi_v1';
+const MISS=['纳尼？这扇不是。','不对，再看一眼数字。','这扇判错了。'];
+let save={};try{save=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+save.done??={};save.snd??=true;
+const persist=()=>localStorage.setItem(KEY,JSON.stringify(save));
+let G=null,mode=1,ac,bgm=null,held=false,touching=false,lp=0,lpXY=null;
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+
+function sfx(f,d,type='sine'){
+  if(!save.snd)return;
+  try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+    o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(1e-4,t+d);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
+
+// Lo-Fi 背景音：四个七和弦循环 + 五声音阶零星旋律 + 底噪，全部现算，不带音频文件
+function music(on){
+  if(!on){if(bgm){clearTimeout(bgm.t);const o=bgm.out;o.gain.setTargetAtTime(0,ac.currentTime,.3);setTimeout(()=>o.disconnect(),1500);bgm=null}return}
+  if(bgm)return;
+  try{
+    ac??=new AudioContext();ac.resume().catch(()=>{});
+    const out=ac.createGain(),lpf=ac.createBiquadFilter(),BAR=3.6,PENT=[523.3,587.3,659.3,784,880],
+      CHORDS=[[174.6,220,261.6,329.6],[164.8,196,246.9,293.7],[146.8,174.6,220,261.6],[130.8,164.8,196,246.9]];
+    out.gain.value=0;out.gain.setTargetAtTime(.5,ac.currentTime,.8);lpf.type='lowpass';lpf.frequency.value=900;
+    lpf.connect(out).connect(ac.destination);
+    const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0),ns=ac.createBufferSource(),ng=ac.createGain();
+    for(let i=0;i<d.length;i++)d[i]=Math.random()-.5;
+    ns.buffer=buf;ns.loop=true;ng.gain.value=.012;ns.connect(ng).connect(out);ns.start();
+    const note=(f,t,dur,v)=>{const o=ac.createOscillator(),g=ac.createGain();
+      o.type='triangle';o.frequency.value=f;o.detune.value=Math.random()*14-7;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.setTargetAtTime(0,t+dur*.6,dur*.25);
+      o.connect(g).connect(lpf);o.start(t);o.stop(t+dur+1.5)};
+    const me=bgm={out,bar:0,next:ac.currentTime+.1};
+    const tick=()=>{
+      if(bgm!==me)return;
+      if(me.next<ac.currentTime)me.next=ac.currentTime+.1;
+      while(me.next<ac.currentTime+1){
+        const c=CHORDS[me.bar++%4];
+        c.forEach((f,k)=>note(f,me.next+k*.04,BAR,.05));note(c[0]/2,me.next,BAR,.07);
+        for(let k=0;k<2;k++)if(Math.random()<.6)note(PENT[Math.random()*5|0],me.next+BAR*(.25+.5*k)+Math.random()*.3,1.2,.03);
+        me.next+=BAR}
+      me.t=setTimeout(tick,400)};
+    tick()}catch{bgm=null}}
+
+function shareText(){
+  const d=G.id,E={o:'🟨',x:'🟥',h:'💡'},e=[...G.log].map(c=>E[c]),lines=[];
+  for(let i=0;i<e.length;i+=10)lines.push(e.slice(i,i+10).join(''));
+  return[`夜猫子 · 今晚这栋 ${d.slice(5,7)}-${d.slice(7)}`,G.miss+G.hint?`失误 ${G.miss} · 提示 ${G.hint}`:'零失误零提示',...lines,
+    location.protocol.startsWith('http')?location.origin+location.pathname:''].filter(Boolean).join('\n')}
+async function copy(btn){
+  const t=$('#share').textContent;let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch{
+    const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();
+    try{ok=document.execCommand('copy')}catch{}a.remove()}
+  btn.textContent=ok?'已复制':'没复制上，手动选上面的字'}
+
+const dayId=()=>'d'+new Date().toLocaleDateString('sv').replaceAll('-','');
+
+function menu(){
+  G=null;const today=dayId();
+  app.innerHTML=`<h1>夜猫子</h1><p class="sub">凌晨的楼里，数一数谁还醒着。</p>`+
+    CH.map((c,ci)=>`<section><h2>${c.name}<small>${c.rule}</small></h2><div class="lv">`+
+      Array.from({length:PER},(_,k)=>{const id=ci*PER+k,d=save.done[id];
+        return`<button data-lv="${id}" ${id==0||save.done[id-1]!=null?'':'disabled'} class="${d==null?'':d?'ok':'perfect'}">${k+1}</button>`}).join('')+
+      `</div></section>`).join('')+
+    `<button class="wide" data-lv="${today}">今晚这栋 · ${today.slice(5,7)}-${today.slice(7)}${save.done[today]!=null?' ✓':''}</button>
+     <button class="ghost" data-a="snd">音效：${save.snd?'开':'关'}</button>
+     <button class="ghost" data-a="bgm">音乐：${save.bgm?'开':'关'}</button>`}
+
+function open(i){const{L,st}=G;if(st[i])return;st[i]=1;if(!L.cur[i]&&!L.num[i])nb(L,i).forEach(open)}
+
+function start(id){
+  const daily=typeof id=='string',cfg=CH[daily?4:id/PER|0],L=gen(cfg,daily?+id.slice(1):id+1);
+  G={id,L,cfg,st:new Uint8Array(L.w*L.h),miss:0,hint:0,log:'',title:daily?'今晚这栋':`${cfg.name} · ${id%PER+1}`};
+  const c=save.cur;
+  if(c&&c.id===id){G.st.set(c.st);G.miss=c.miss;G.hint=c.hint;G.log=c.log||''}else L.hints.forEach(open);
+  draw()}
+
+function draw(){
+  const{L,st}=G;
+  let h=`<header><button class="ghost" data-a="back">← 楼群</button><b>${G.title}</b>
+    <span id="left">还醒着 <i>${L.total-st.filter(v=>v==2).length}</i> 只</span></header>
+    <p class="sub">${G.cfg.rule}</p><div class="bld ${L.rows?'rows':''}" style="--w:${L.w+L.rows};--h:${L.h}">`;
+  for(let y=0;y<L.h;y++){
+    h+=`<div class="floor"><span class="tag" data-row="${y}">${L.row[y]}</span>`;
+    for(let x=0;x<L.w;x++){const i=y*L.w+x,s=st[i];
+      h+=`<div class="win ${s==2?'on':s==1?(L.cur[i]?'cur':'off'):''}" data-i="${i}">${s==1&&!L.cur[i]&&L.num[i]?L.num[i]:''}</div>`}
+    h+=`</div>`}
+  app.innerHTML=h+`<div class="door"></div></div>
+    <footer><button data-a="m1" class="${mode==1?'sel':''}">💤 睡了</button><button data-a="m2" class="${mode==2?'sel':''}">💡 醒着</button>
+    <button class="ghost" data-a="hint">提示</button></footer>
+    <p class="sub" id="msg">${TOUCH?'点 = 选中的判断，长按 = 另一个。':'左键 = 选中的判断，右键 = 另一个，空格切换。'}失误 ${G.miss} · 提示 ${G.hint}</p>`}
+
+const say=t=>$('#msg').textContent=t;
+function keep(){save.cur={id:G.id,st:[...G.st],miss:G.miss,hint:G.hint,log:G.log};persist()}
+
+function act(i,val){
+  const{L,st}=G;if(st[i])return;
+  if((L.mine[i]?2:1)!=val){
+    G.miss++;G.log+='x';sfx(140,.25,'triangle');keep();draw();
+    $(`[data-i="${i}"]`).classList.add('bad');say(MISS[G.miss%MISS.length]);return}
+  G.log+='o';
+  if(val==2){st[i]=2;sfx(660,.15)}else{open(i);sfx(440,.1)}
+  keep();draw();
+  if(!st.includes(0))win()}
+
+function hint(){
+  let s=null;for(let t=1;t<=3&&!s;t++)s=step(G.L,G.st,t);
+  if(!s)return say('这一步我也没找到，换个地方看看。');
+  G.hint++;G.log+='h';keep();draw();
+  s.cells.forEach(j=>$(`[data-i="${j}"]`).classList.add('hl'));
+  s.why.forEach(w=>(w.all?$('#left'):w.row!=null?$(`[data-row="${w.row}"]`):$(`[data-i="${w.cell}"]`)).classList.add('why'));
+  say(`虚线框里的窗现在能定：只看发亮的${s.why.length>1?'两条':'那条'}线索。`)}
+
+function win(){
+  const sc=G.miss+G.hint,old=save.done[G.id],last=G.id===CH.length*PER-1;
+  save.done[G.id]=old==null?sc:Math.min(old,sc);save.cur=null;persist();
+  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>sfx(f,.3),k*110));
+  app.insertAdjacentHTML('beforeend',`<div class="ov"><div class="card"><h2>${sc?'数完了':'你神了'}</h2>
+    <p>${sc?`失误 ${G.miss} · 提示 ${G.hint}`:'零失误，零提示。'}${last?'<br>五栋楼都数完了。醒着就醒着吧。':''}</p>
+    ${typeof G.id=='string'?`<pre id="share">${shareText()}</pre><button data-a="copy">复制成绩</button>`:''}
+    ${typeof G.id=='number'&&!last?'<button data-a="next">下一栋</button>':''}<button class="ghost" data-a="back">回楼群</button>
+    ${SUPPORT_URL?`<a href="${SUPPORT_URL}" target="_blank" rel="noopener">请作者吃碗面</a>`:''}</div></div>`)}
+
+const ACT={back:menu,hint,next:()=>start(G.id+1),m1:()=>{mode=1;draw()},m2:()=>{mode=2;draw()},
+  snd:()=>{save.snd=!save.snd;persist();menu()},bgm:()=>{save.bgm=!save.bgm;persist();music(save.bgm);menu()},copy};
+app.addEventListener('click',e=>{
+  if(held){held=false;return}   // 长按已经判过，吞掉松手时的那次点击
+  const t=e.target.closest('[data-a],[data-lv],.win');if(!t)return;
+  if(t.dataset.lv){const v=t.dataset.lv;return start(v[0]=='d'?v:+v)}
+  if(t.dataset.a)return ACT[t.dataset.a](t);
+  if(G)act(+t.dataset.i,mode)});
+app.addEventListener('contextmenu',e=>{
+  const t=e.target.closest('.win');if(!t||!G)return;
+  e.preventDefault();if(held)return;          // 安卓长按也会触发 contextmenu，别判两次
+  clearTimeout(lp);if(touching)held=true;act(+t.dataset.i,3-mode)});
+// 触屏长按 = 另一个判断
+app.addEventListener('pointerdown',e=>{
+  clearTimeout(lp);held=false;touching=e.pointerType!='mouse';
+  const t=e.target.closest('.win');if(!t||!G||!touching)return;
+  const i=+t.dataset.i;lpXY=[e.clientX,e.clientY];
+  lp=setTimeout(()=>{held=true;navigator.vibrate?.(15);act(i,3-mode)},450)});
+app.addEventListener('pointermove',e=>{if(lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10)clearTimeout(lp)});
+for(const ev of['pointerup','pointercancel'])app.addEventListener(ev,()=>clearTimeout(lp));
+addEventListener('pointerdown',()=>save.bgm&&music(true),{once:true});   // 浏览器要求先有一次点击才能出声
+document.addEventListener('keydown',e=>{if(G&&e.code=='Space'&&!$('.ov')){e.preventDefault();mode=3-mode;draw()}});
+
+// 地址后加 #17 可直接跳到第 18 关（调试用）
+// ============ 开场 ============
+const INTRO_KEY='yemaozi_intro_v1';
+const todayStr=()=>new Date().toLocaleDateString('sv');
+
+function introEl(){
+  const today=todayStr(),mm=+today.slice(5,7),dd=+today.slice(8,10);
+  const box=document.createElement('div');
+  box.id='intro';
+  box.innerHTML=`
+    <div class="box">
+      <div class="date">今夜 · ${mm}月${dd}日</div>
+      <h1>夜猫子</h1>
+      <p class="lead">凌晨的楼里，每一扇亮着的窗都是一个还没睡的人。<br>
+      数字等于周围<b>还醒着</b>人的数量。</p>
+      <div class="demo">
+        <div class="wm ask">2</div>
+        <span class="eq">→</span>
+        <div style="display:grid;grid-template-columns:46px 46px;gap:6px">
+          <div class="wm lit pure"></div>
+          <div class="wm off"></div>
+        </div>
+      </div>
+      <p class="cap"><b style="color:#ffd27a">亮着</b>＝醒着　　<b style="color:#3a4060">暗着</b>＝睡了</p>
+      <button class="go" id="introGo">开始</button>
+      <div class="foot">五栋楼 · 每栋六户<br>每天一栋特别的楼，所有人拿到的都一样</div>
+      <button class="again" id="introSkip">直接看关卡</button>
+    </div>`;
+  return box;
+}
+
+function showIntro(force){
+  const el=introEl();
+  document.body.append(el);
+  const go=()=>{
+    el.classList.add('gone');
+    try{localStorage.setItem(INTRO_KEY,todayStr())}catch{}
+    setTimeout(()=>el.remove(),520);
+    if(force)menu();
+  };
+  el.querySelector('#introGo').onclick=go;
+  el.querySelector('#introSkip').onclick=()=>{
+    el.classList.add('gone');
+    try{localStorage.setItem(INTRO_KEY,todayStr())}catch{}
+    setTimeout(()=>el.remove(),520);
+    if(force)menu();
+  };
+  // Esc 也能跳过
+  addEventListener('keydown',function esc(e){
+    if(e.key==='Escape'){go();removeEventListener('keydown',esc)}
+  });
+}
+
+// 启动流程
+(function boot(){
+  let seen=null;try{seen=localStorage.getItem(INTRO_KEY)}catch{}
+  const fresh=seen!==todayStr();
+  if(location.hash){
+    // 调试直跳关卡，不挡开场
+    start(+location.hash.slice(1));return;
+  }
+  if(save.cur){start(save.cur.id);return;}   // 有存档直接续，不打断
+  menu();                                     // 先铺好底下那层
+  if(fresh)showIntro(false);                  // 今天第一次来，盖一层开场
+})();
+</script>
+</body>
+</html>
